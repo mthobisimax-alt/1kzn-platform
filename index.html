@@ -98,6 +98,7 @@ const municipalities = [
 ];
 // Use the official 54 municipality directory list; district and local entries appear as listed by government.
 let currentMuni="",role="",mode="signin",user=null,tickets=[];
+const municipalLogoUrls = {};
 const municipalityGrid=document.getElementById('municipalityGrid'); municipalities.forEach(m=>{let b=document.createElement('button');b.className='muni-button';b.type='button';currentMuni=m;b.innerHTML=`<img src="${getMunicipalLogo()}" alt=""><span>${m.replace(/ Municipality| Metropolitan Municipality| District Municipality| Local Municipality/g,'')}</span>`;b.onclick=()=>{currentMuni=m;document.getElementById('selectedTitle').textContent=currentMuni;show('login')};municipalityGrid.appendChild(b)});currentMuni='';
 loadMunicipalLogos();
 function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));let el=document.getElementById(id);el.classList.remove('hidden');el.classList.toggle('account-panel',['dashboard','settings','ticketForm'].includes(id));if(user&&['settings','ticketForm'].includes(id)&&!el.querySelector('.panel-actions')){let a=document.createElement('div');a.className='panel-actions';a.innerHTML="<button onclick=\"show('settings')\">Change credentials</button><button onclick=\"logout()\">Log out</button>";el.appendChild(a)}document.querySelector('header').classList.toggle('mini',!!currentMuni&&id!=='home');if(currentMuni&&['login','authority','authform','residentform','dashboard','managerPage','settings','ticketForm'].includes(id)){let b=el.querySelector('.municipal-banner');if(!b){b=document.createElement('div');b.className='municipal-banner';b.style.cssText='display:flex;align-items:center;gap:20px;background:#f0f1f5;border-radius:14px;padding:18px;margin-bottom:18px;min-height:150px';el.insertBefore(b,el.firstChild)}let logo=getMunicipalLogo();b.innerHTML='<img src="'+logo+'" alt="Municipal logo" style="width:145px;height:145px;object-fit:contain;border-radius:10px;background:white;border:1px solid #ddd"><div><strong style="font-size:26px">'+currentMuni+'</strong><div class="small">Municipal service portal</div></div>'}}
@@ -157,7 +158,6 @@ const municipalLogoFiles = {
 "Umzumbe":"Umzumbe.jpeg",
 "eThekwini":"Ethekwini.webp"
 };
-const municipalLogoUrls = {};
 function getMunicipalLogo(){
  const saved=currentMuni?localStorage.getItem('1kzn-logo-'+currentMuni):null;
  if(saved)return saved;

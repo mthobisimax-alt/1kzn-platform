@@ -163,10 +163,8 @@ function getMunicipalLogo(){
  if(saved)return saved;
  const key=currentMuni;
  if(municipalLogoUrls[key])return municipalLogoUrls[key];
- const words=key.replace(/^(City of )/,'').replace(/ (Local|District|Metropolitan) Municipality$/,'').split(/\s+/).filter(Boolean);
- const initials=(words.length>1?words.slice(0,2):words).map(w=>w[0]).join('').toUpperCase()||'KZN';
- const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect x="8" y="8" width="184" height="184" rx="34" fill="#123b32"/><circle cx="100" cy="88" r="58" fill="none" stroke="#d9b54a" stroke-width="7"/><path d="M55 145h90" stroke="#d9b54a" stroke-width="5" stroke-linecap="round"/><text x="100" y="108" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#fff">'+initials+'</text><text x="100" y="169" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" letter-spacing="2" fill="#f4df9b">MUNICIPALITY</text></svg>';
- return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg)
+ // Do not fabricate municipal crests; only show a real uploaded/archive logo.
+ return ''
 }
 async function loadMunicipalLogos(){
  if(!window.JSZip)return;
@@ -175,10 +173,21 @@ async function loadMunicipalLogos(){
   if(!response.ok)throw new Error('Logo archive could not be loaded');
   const zip=await JSZip.loadAsync(await response.arrayBuffer());
   const normalizeLogoName=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const files=Object.values(zip.files).filter(f=>!f.dir&&/\\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
+  const basename=f=>f.name.split('/').pop();
   for(const [alias,fileName] of Object.entries(municipalLogoFiles)){
-   const entry=Object.values(zip.files).find(f=>!f.dir&&f.name.split('/').pop()===fileName);
+   const entry=files.find(f=>basename(f)===fileName);
    const target=municipalities.find(m=>normalizeLogoName(m).includes(normalizeLogoName(alias)));
    if(entry&&target){const blob=await entry.async('blob');municipalLogoUrls[target]=URL.createObjectURL(blob)}
+  }
+  // Match remaining archive images by the municipality's own name when filenames vary.
+  for(const muni of municipalities){
+   if(municipalLogoUrls[muni])continue;
+   const short=muni.replace(/ Municipality| Metropolitan Municipality| District Municipality| Local Municipality/g,'').replace(/^City of /,'');
+   const term=normalizeLogoName(short);
+   if(!term)continue;
+   const entry=files.find(f=>normalizeLogoName(basename(f)).includes(term));
+   if(entry){const blob=await entry.async('blob');municipalLogoUrls[muni]=URL.createObjectURL(blob)}
   }
   document.querySelectorAll('.muni-button').forEach((button,index)=>{
    const muni=municipalities[index],img=button.querySelector('img');

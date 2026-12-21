@@ -174,9 +174,11 @@ async function loadMunicipalLogos(){
   const response=await fetch('https://raw.githubusercontent.com/mthobisimax-alt/1kzn-platform/main/municipal-logos.zip');
   if(!response.ok)throw new Error('Logo archive could not be loaded');
   const zip=await JSZip.loadAsync(await response.arrayBuffer());
-  for(const [muni,fileName] of Object.entries(municipalLogoFiles)){
+  const normalizeLogoName=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
+  for(const [alias,fileName] of Object.entries(municipalLogoFiles)){
    const entry=Object.values(zip.files).find(f=>!f.dir&&f.name.split('/').pop()===fileName);
-   if(entry){const blob=await entry.async('blob');municipalLogoUrls[muni]=URL.createObjectURL(blob)}
+   const target=municipalities.find(m=>normalizeLogoName(m).includes(normalizeLogoName(alias)));
+   if(entry&&target){const blob=await entry.async('blob');municipalLogoUrls[target]=URL.createObjectURL(blob)}
   }
   document.querySelectorAll('.muni-button').forEach((button,index)=>{
    const muni=municipalities[index],img=button.querySelector('img');

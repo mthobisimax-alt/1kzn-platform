@@ -173,10 +173,10 @@ async function loadMunicipalLogos(){
   if(!response.ok)throw new Error('Logo archive could not be loaded');
   const zip=await JSZip.loadAsync(await response.arrayBuffer());
   const normalizeLogoName=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
-  const files=Object.values(zip.files).filter(f=>!f.dir&&/\\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
+  const files=Object.values(zip.files).filter(f=>!f.dir&&/\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
   const basename=f=>f.name.split('/').pop();
   for(const [alias,fileName] of Object.entries(municipalLogoFiles)){
-   const entry=files.find(f=>basename(f)===fileName);
+   const entry=files.find(f=>basename(f).toLowerCase()===fileName.toLowerCase());
    const target=municipalities.find(m=>normalizeLogoName(m).includes(normalizeLogoName(alias)));
    if(entry&&target){const blob=await entry.async('blob');municipalLogoUrls[target]=URL.createObjectURL(blob)}
   }
@@ -186,7 +186,7 @@ async function loadMunicipalLogos(){
    const short=muni.replace(/ Municipality| Metropolitan Municipality| District Municipality| Local Municipality/g,'').replace(/^City of /,'');
    const term=normalizeLogoName(short);
    if(!term)continue;
-   const entry=files.find(f=>normalizeLogoName(basename(f)).includes(term));
+   const entry=files.find(f=>normalizeLogoName(basename(f))===term)||files.find(f=>normalizeLogoName(basename(f)).includes(term));
    if(entry){const blob=await entry.async('blob');municipalLogoUrls[muni]=URL.createObjectURL(blob)}
   }
   document.querySelectorAll('.muni-button').forEach((button,index)=>{

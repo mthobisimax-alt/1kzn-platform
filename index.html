@@ -294,6 +294,19 @@ async function loadMunicipalLogos(){
    const entry=files.find(f=>normalizeLogoName(basename(f))===term)||files.find(f=>normalizeLogoName(basename(f)).includes(term));
    if(entry){const blob=await entry.async('blob');municipalLogoUrls[muni]=URL.createObjectURL(blob)}
   }
+  // Online seals for the six municipalities whose buttons had no image.
+  // Existing 48 municipality logo assignments remain unchanged.
+  const missingMunicipalityLogoSources={
+   "Harry Gwala District Municipality":"https://upload.wikimedia.org/wikipedia/en/a/a7/Sisonke_CoA.png",
+   "Umzimkhulu Local Municipality":"https://upload.wikimedia.org/wikipedia/en/2/2b/Umzimkhulu_CoA.png",
+   "Umdoni Local Municipality":"https://upload.wikimedia.org/wikipedia/en/3/31/Umdoni_CoA.png",
+   "Impendle Local Municipality":"https://upload.wikimedia.org/wikipedia/en/6/6d/Impendle_CoA.png",
+   "Jozini Local Municipality":"https://upload.wikimedia.org/wikipedia/en/b/bb/Jozini_CoA.png",
+   "Nquthu Local Municipality":"https://upload.wikimedia.org/wikipedia/en/f/ff/Nquthu_CoA.png"
+  };
+  for(const [muni,url] of Object.entries(missingMunicipalityLogoSources)){
+   if(!municipalLogoUrls[muni])municipalLogoUrls[muni]=url;
+  }
   document.querySelectorAll('.muni-button').forEach((button,index)=>{
    const muni=municipalities[index],img=button.querySelector('img');
    if(img){const src=getMunicipalLogoFor(muni);if(src){img.src=src;img.alt=muni+' logo';img.style.display='block'}else{img.removeAttribute('src');img.alt='';img.style.display='none'}}

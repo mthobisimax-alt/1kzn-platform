@@ -105,7 +105,8 @@ function show(id){document.querySelectorAll('main>section').forEach(s=>s.classLi
 
 function goHome(){show('home')}
 
-function openServiceDeliveryPortal(){if(!currentMuni){alert("Please select your municipality first, then use the Service Delivery link in the footer to open the staff and leadership portal.");return}showAuthority()}\nfunction showAuthority(){document.getElementById('managerOption').textContent=managerTitle();show('authority')}
+function openServiceDeliveryPortal(){if(!currentMuni){alert("Please select your municipality first, then use the Service Delivery link in the footer to open the staff and leadership portal.");return}showAuthority()}
+function showAuthority(){document.getElementById('managerOption').textContent=managerTitle();show('authority')}
 function managerTitle(){return currentMuni==='eThekwini Metropolitan Municipality'?'City Manager':'Municipal Manager'}
 function showResidentLogin(){show('residentform')}
 function authorityRole(r){role=r;mode="signin";document.getElementById("authTitle").textContent=r+" sign in";document.getElementById("authNote").textContent="Administrator-issued accounts only. No public sign-up.";show("authform")}

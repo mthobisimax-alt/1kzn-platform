@@ -352,8 +352,8 @@ async function loadMunicipalLogos(){
   for(const [muni,url] of Object.entries(missingMunicipalityLogoSources)){
    if(!municipalLogoUrls[muni])municipalLogoUrls[muni]=url;
   }
-  document.querySelectorAll('.muni-button').forEach((button,index)=>{
-   const muni=municipalities[index],img=button.querySelector('img');
+  document.querySelectorAll('.muni-button[data-municipality]').forEach(button=>{
+   const muni=button.dataset.municipality,img=button.querySelector('img');
    if(img){const src=getMunicipalLogoFor(muni);if(src){img.src=src;img.alt=muni+' logo';img.style.display='block'}else{img.removeAttribute('src');img.alt='';img.style.display='none'}}
   });
   if(currentMuni)document.querySelectorAll('.municipal-banner img').forEach(img=>{const src=getMunicipalLogo();if(src){img.src=src;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}});

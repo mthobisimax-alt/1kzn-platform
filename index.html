@@ -176,7 +176,7 @@ function renderMunicipalSelection(items,level="district"){
   const back=document.createElement('button');back.className='secondary';back.style.gridColumn='1/-1';back.textContent='← All Districts & eThekwini';back.onclick=()=>renderMunicipalSelection(districtMunicipalities);municipalityGrid.appendChild(back);
  }
  items.forEach(m=>{
-  let b=document.createElement('button');b.className='muni-button';b.type='button';b.innerHTML=`<img src="" alt="" style="display:none"><span>${municipalityDisplayName(m)}</span>`;
+  let b=document.createElement('button');b.className='muni-button';b.type='button';b.dataset.municipality=m;b.innerHTML=`<img src="" alt="" style="display:none"><span>${municipalityDisplayName(m)}</span>`;
   b.onclick=()=>{
    if(districtLocals[m]){document.getElementById('selectedTitle').textContent=municipalityDisplayName(m)+' — Local Municipalities';renderMunicipalSelection(districtLocals[m],"local");return}
    currentMuni=m;document.getElementById('selectedTitle').textContent=currentMuni;applyMunicipalTheme();show('login');startServiceSlides();

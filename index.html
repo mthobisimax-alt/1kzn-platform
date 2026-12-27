@@ -89,6 +89,15 @@ header>.logo,header>div:not(#municipalLogoMarquee){position:relative;z-index:2}h
 <div class="footer">1KZN •Licensed ©️ 2026• POPIA-compliant• Multi-municipality <a href="#" onclick="openServiceDeliveryPortal();return false" style="color:inherit;text-decoration:none">service delivery</a></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// 1KZN shared backend connection. This initializes the client only; existing sign-in and messaging behaviour is unchanged.
+window.supabaseClient1KZN = window.supabase.createClient(
+  "https://xobdgtkanlgnnnnrevvo.supabase.co",
+  "sb_publishable_09DmUaNYZWt5iRzXgJlXqw_15xK8JOh",
+  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+);
+</script>
 <script>
 const municipalities = [
 "eThekwini Metropolitan Municipality",
